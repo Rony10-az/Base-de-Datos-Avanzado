@@ -1,0 +1,440 @@
+<!-- Sidebar -->
+<div class="sidebar" id="clientSidebar">
+    <div class="sidebar-header">
+        <h4><i class="fas fa-user-tie me-2"></i>Panel Cliente</h4>
+        <p class="mb-0">Bienvenido, Juan Pérez</p>
+    </div>
+    <nav class="sidebar-nav">
+        <ul>
+            <li><a href="#" class="nav-link active" data-section="client-dashboard"><i
+                        class="fas fa-tachometer-alt"></i>Dashboard</a></li>
+            <li><a href="#" class="nav-link" data-section="client-planner"><i class="fas fa-route"></i>Planificador de
+                    Viajes</a></li>
+            <li><a href="#" class="nav-link" data-section="client-trips"><i class="fas fa-suitcase"></i>Mis
+                    Viajes</a></li>
+            <li><a href="#" class="nav-link" data-section="client-favorites"><i class="fas fa-heart"></i>Favoritos</a>
+            </li>
+            <li><a href="#" class="nav-link" data-section="client-alerts"><i class="fas fa-bell"></i>Alertas de
+                    Precios</a></li>
+            <li><a href="#" class="nav-link" data-section="client-recommendations"><i
+                        class="fas fa-magic"></i>Recomendaciones IA</a></li>
+            <li><a href="#" class="nav-link" data-section="client-bookings"><i
+                        class="fas fa-calendar-check"></i>Reservas</a></li>
+            <li><a href="#" class="nav-link" data-section="client-budget"><i class="fas fa-wallet"></i>Control
+                    de Gastos</a></li>
+            <li><a href="#" class="nav-link" data-section="client-profile"><i class="fas fa-user-edit"></i>Perfil</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+
+<!-- Main Content -->
+<div class="main-content" id="clientMainContent">
+    <div class="app-header">
+        <div class="header-left">
+            <button class="sidebar-toggle" id="clientSidebarToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <h1 class="app-title">TravelMate AI - Cliente</h1>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-outline-primary btn-sm">
+                <i class="fas fa-question-circle me-1"></i>Ayuda
+            </button>
+            <div class="user-menu">
+                <div class="user-avatar">JP</div>
+            </div>
+            <button class="btn btn-outline-secondary btn-sm" id="returnToWelcomeFromClient">
+                <i class="fas fa-home me-1"></i>Salir
+            </button>
+        </div>
+    </div>
+
+    <div class="content-area">
+        <!-- Dashboard Section -->
+        <div class="content-section active" id="client-dashboard">
+            <div class="animate-fade-in">
+                <h2>Dashboard de Cliente</h2>
+                <p class="text-muted mb-4">Resumen de tu actividad de viajes</p>
+
+                <!-- Stats Cards -->
+                <div class="row mb-4">
+                    <div class="col-md-3 mb-3">
+                        <div class="stat-card">
+                            <h3>12</h3>
+                            <p>Viajes Planificados</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="stat-card">
+                            <h3>5</h3>
+                            <p>Países Visitados</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="stat-card">
+                            <h3>$2,450</h3>
+                            <p>Ahorros Totales</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="stat-card">
+                            <h3>8</h3>
+                            <p>Alertas Activas</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="row">
+                    <div class="col-lg-8 mb-4">
+                        <div class="info-card">
+                            <h4>Actividad Reciente</h4>
+                            <div class="list-group list-group-flush">
+                                <div class="list-group-item d-flex justify-content-between">
+                                    <div>
+                                        <i class="fas fa-plane text-primary me-2"></i>
+                                        Nuevo viaje creado: "Aventura en París"
+                                    </div>
+                                    <small class="text-muted">Hace 2 horas</small>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between">
+                                    <div>
+                                        <i class="fas fa-bell text-warning me-2"></i>
+                                        Alerta de precio activada para vuelos a Roma
+                                    </div>
+                                    <small class="text-muted">Ayer</small>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between">
+                                    <div>
+                                        <i class="fas fa-heart text-danger me-2"></i>
+                                        Hotel "Grand Plaza" añadido a favoritos
+                                    </div>
+                                    <small class="text-muted">Hace 2 días</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 mb-4">
+                        <div class="info-card">
+                            <h4>Próximos Viajes</h4>
+                            <div class="mb-3">
+                                <strong>París, Francia</strong>
+                                <br><small class="text-muted">15-22 Dic 2024</small>
+                                <div class="progress mt-2" style="height: 6px;">
+                                    <div class="progress-bar bg-primary" style="width: 75%"></div>
+                                </div>
+                                <small>75% planificado</small>
+                            </div>
+                            <div class="mb-3">
+                                <strong>Tokyo, Japón</strong>
+                                <br><small class="text-muted">05-18 Feb 2025</small>
+                                <div class="progress mt-2" style="height: 6px;">
+                                    <div class="progress-bar bg-warning" style="width: 30%"></div>
+                                </div>
+                                <small>30% planificado</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trip Planner Section -->
+        <div class="content-section" id="client-planner">
+            <div class="animate-fade-in">
+                <h2>Planificador de Viajes IA</h2>
+                <p class="text-muted mb-4">Crea itinerarios personalizados con la ayuda de nuestra IA</p>
+
+                <div class="row">
+                    <div class="col-lg-8">
+                        <div class="form-card">
+                            <h4>Nuevo Viaje</h4>
+                            <form id="trip-planner-form">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label class="form-label">Destino</label>
+                                            <input type="text" class="form-control"
+                                                placeholder="¿A dónde quieres viajar?">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label class="form-label">Duración</label>
+                                            <select class="form-control">
+                                                <option>Fin de semana (2-3 días)</option>
+                                                <option>Una semana (5-7 días)</option>
+                                                <option>Dos semanas (10-14 días)</option>
+                                                <option>Un mes o más</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label class="form-label">Presupuesto</label>
+                                            <input type="text" class="form-control" placeholder="Ej: $1500">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label class="form-label">Tipo de viaje</label>
+                                            <select class="form-control">
+                                                <option>Aventura</option>
+                                                <option>Relajación</option>
+                                                <option>Cultural</option>
+                                                <option>Gastronómico</option>
+                                                <option>Familiar</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Intereses específicos</label>
+                                    <textarea class="form-control" rows="3"
+                                        placeholder="Describe qué te gusta hacer, lugares que te interesan, actividades preferidas..."></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-magic me-2"></i>Generar Itinerario con IA
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="info-card">
+                            <h4>¿Cómo funciona la IA?</h4>
+                            <div class="d-flex mb-3">
+                                <div class="me-3">
+                                    <i class="fas fa-brain text-primary" style="font-size: 2rem;"></i>
+                                </div>
+                                <div>
+                                    <h6>Análisis Inteligente</h6>
+                                    <small class="text-muted">Analiza tus preferencias y historial de
+                                        viajes</small>
+                                </div>
+                            </div>
+                            <div class="d-flex mb-3">
+                                <div class="me-3">
+                                    <i class="fas fa-search-location text-primary" style="font-size: 2rem;"></i>
+                                </div>
+                                <div>
+                                    <h6>Búsqueda Avanzada</h6>
+                                    <small class="text-muted">Encuentra las mejores opciones en tiempo
+                                        real</small>
+                                </div>
+                            </div>
+                            <div class="d-flex">
+                                <div class="me-3">
+                                    <i class="fas fa-route text-primary" style="font-size: 2rem;"></i>
+                                </div>
+                                <div>
+                                    <h6>Itinerario Optimizado</h6>
+                                    <small class="text-muted">Crea rutas eficientes y personalizadas</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- My Trips Section -->
+        <div class="content-section" id="client-trips">
+            <div class="animate-fade-in">
+                <h2>Mis Viajes</h2>
+                <p class="text-muted mb-4">Gestiona todos tus viajes planificados y pasados</p>
+
+                <div class="row">
+                    <div class="col-lg-4 mb-4">
+                        <div class="trip-card">
+                            <div class="trip-image">
+                                <i class="fas fa-mountain"></i>
+                            </div>
+                            <div class="trip-content">
+                                <div class="trip-title">Aventura en los Andes</div>
+                                <div class="trip-details">
+                                    <i class="fas fa-map-marker-alt me-1"></i>Cusco, Perú
+                                    <br><i class="fas fa-calendar me-1"></i>20-28 Enero 2025
+                                </div>
+                                <div class="trip-status">
+                                    <span class="status-badge status-pending">En Planificación</span>
+                                    <button class="btn btn-outline-primary btn-sm">Editar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 mb-4">
+                        <div class="trip-card">
+                            <div class="trip-image">
+                                <i class="fas fa-torii-gate"></i>
+                            </div>
+                            <div class="trip-content">
+                                <div class="trip-title">Cultura Japonesa</div>
+                                <div class="trip-details">
+                                    <i class="fas fa-map-marker-alt me-1"></i>Tokyo, Japón
+                                    <br><i class="fas fa-calendar me-1"></i>05-18 Febrero 2025
+                                </div>
+                                <div class="trip-status">
+                                    <span class="status-badge status-active">Confirmado</span>
+                                    <button class="btn btn-outline-primary btn-sm">Ver Detalles</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 mb-4">
+                        <div class="trip-card">
+                            <div class="trip-image">
+                                <i class="fas fa-landmark"></i>
+                            </div>
+                            <div class="trip-content">
+                                <div class="trip-title">Europa Clásica</div>
+                                <div class="trip-details">
+                                    <i class="fas fa-map-marker-alt me-1"></i>París, Roma, Madrid
+                                    <br><i class="fas fa-calendar me-1"></i>Completado - Sept 2024
+                                </div>
+                                <div class="trip-status">
+                                    <span class="status-badge status-active">Completado</span>
+                                    <button class="btn btn-outline-primary btn-sm">Reseña</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Favorites Section -->
+        <div class="content-section" id="client-favorites">
+            <div class="animate-fade-in">
+                <h2>Mis Favoritos</h2>
+                <p class="text-muted mb-4">Guarda y organiza tus destinos, hoteles y actividades favoritas</p>
+
+                <div class="table-card">
+                    <div class="table-header">
+                        <h4>Lista de Favoritos</h4>
+                    </div>
+                    <table class="table custom-table">
+                        <thead>
+                            <tr>
+                                <th>Tipo</th>
+                                <th>Nombre</th>
+                                <th>Ubicación</th>
+                                <th>Puntuación</th>
+                                <th>Fecha Agregado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><i class="fas fa-hotel text-primary"></i> Hotel</td>
+                                <td>Grand Palace Hotel</td>
+                                <td>París, Francia</td>
+                                <td>⭐⭐⭐⭐⭐ 4.8</td>
+                                <td>15 Nov 2024</td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary">Ver</button>
+                                    <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><i class="fas fa-map-marked-alt text-success"></i> Destino</td>
+                                <td>Machu Picchu</td>
+                                <td>Cusco, Perú</td>
+                                <td>⭐⭐⭐⭐⭐ 4.9</td>
+                                <td>12 Nov 2024</td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary">Ver</button>
+                                    <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><i class="fas fa-utensils text-warning"></i> Restaurante</td>
+                                <td>Le Bernardin</td>
+                                <td>Nueva York, USA</td>
+                                <td>⭐⭐⭐⭐⭐ 4.7</td>
+                                <td>08 Nov 2024</td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary">Ver</button>
+                                    <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Section -->
+        <div class="content-section" id="client-profile">
+            <div class="animate-fade-in">
+                <h2>Mi Perfil</h2>
+                <p class="text-muted mb-4">Gestiona tu información personal y preferencias de viaje</p>
+
+                <div class="row">
+                    <div class="col-lg-8">
+                        <div class="form-card">
+                            <h4>Información Personal</h4>
+                            <form id="client-profile-form">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label class="form-label">Nombre</label>
+                                            <input type="text" class="form-control" value="Juan">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label class="form-label">Apellido</label>
+                                            <input type="text" class="form-control" value="Pérez">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Email</label>
+                                    <input type="email" class="form-control" value="juan.perez@email.com">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Teléfono</label>
+                                    <input type="tel" class="form-control" value="+51 999 123 456">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">País de Residencia</label>
+                                    <select class="form-control">
+                                        <option selected>Perú</option>
+                                        <option>Colombia</option>
+                                        <option>Chile</option>
+                                        <option>Argentina</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="info-card">
+                            <h4>Estadísticas</h4>
+                            <div class="mb-3">
+                                <strong>Miembro desde:</strong> Enero 2024
+                            </div>
+                            <div class="mb-3">
+                                <strong>Viajes completados:</strong> 8
+                            </div>
+                            <div class="mb-3">
+                                <strong>Países visitados:</strong> 5
+                            </div>
+                            <div class="mb-3">
+                                <strong>Plan actual:</strong> Premium
+                            </div>
+                            <button class="btn btn-outline-success btn-sm w-100">Actualizar Plan</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Secciones adicionales (Price Alerts, Recommendations, etc.) -->
+        <!-- El contenido sería similar al anterior pero adaptado a la estructura modular -->
+    </div>
+</div>

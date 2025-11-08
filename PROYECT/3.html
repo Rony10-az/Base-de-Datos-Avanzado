@@ -1,0 +1,2428 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelMate AI - Planificación Inteligente de Viajes</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #3a86ff;
+            --secondary-color: #ff006e;
+            --accent-color: #8338ec;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --gradient-primary: linear-gradient(135deg, #3a86ff 0%, #8338ec 100%);
+            --gradient-secondary: linear-gradient(135deg, #ff006e 0%, #ffbe0b 100%);
+            --sidebar-width: 280px;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            color: #333;
+            background-color: #f9fafb;
+            overflow-x: hidden;
+            background: url('https://images.unsplash.com/photo-1488646953014-85cb44e25828?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') no-repeat center center fixed;
+            background-size: cover;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: -1;
+        }
+
+        /* Pantalla de Bienvenida */
+        .welcome-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: transform 1s ease-in-out, opacity 1s ease-in-out;
+        }
+
+        .welcome-screen.hidden {
+            transform: translateY(-100%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .welcome-content {
+            text-align: center;
+            color: white;
+            max-width: 800px;
+            padding: 20px;
+        }
+
+        .welcome-logo {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        .welcome-title {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .welcome-subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+            opacity: 0.9;
+        }
+
+        .role-selection {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .role-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px 30px;
+            width: 320px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .role-card:hover {
+            transform: translateY(-15px) scale(1.03);
+            background: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .role-card i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .role-card h3 {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+        }
+
+        .role-card p {
+            font-size: 1rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        /* Login Técnico para Usuario */
+        .tech-login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0c0c1d;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9998;
+        }
+
+        .tech-login-screen.active {
+            display: flex;
+        }
+
+        .tech-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background:
+                radial-gradient(circle at 20% 30%, rgba(41, 98, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(156, 39, 176, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(0, 188, 212, 0.1) 0%, transparent 50%);
+            overflow: hidden;
+        }
+
+        .grid-line {
+            position: absolute;
+            background: rgba(0, 188, 212, 0.05);
+        }
+
+        .grid-line.horizontal {
+            width: 100%;
+            height: 1px;
+        }
+
+        .grid-line.vertical {
+            width: 1px;
+            height: 100%;
+        }
+
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(0, 188, 212, 0.5);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+        }
+
+        .tech-login-container {
+            background: rgba(16, 18, 40, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 40px;
+            width: 420px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 188, 212, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tech-login-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #2962ff, #00bcd4, #9c27b0);
+        }
+
+        .tech-logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .tech-logo h1 {
+            font-size: 28px;
+            font-weight: 300;
+            margin-bottom: 5px;
+            background: linear-gradient(90deg, #2962ff, #00bcd4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 1px;
+        }
+
+        .access-restricted {
+            text-align: center;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 25px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 5px;
+            border-left: 3px solid #2962ff;
+        }
+
+        .tech-login-form {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tech-form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .tech-form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .tech-form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            color: white;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .tech-form-group input:focus {
+            outline: none;
+            border-color: #00bcd4;
+            box-shadow: 0 0 0 2px rgba(0, 188, 212, 0.2);
+        }
+
+        .tech-login-btn {
+            background: linear-gradient(90deg, #2962ff, #00bcd4);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .tech-login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(41, 98, 255, 0.4);
+        }
+
+        .tech-back-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 20px;
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+
+        .tech-back-link:hover {
+            color: #00bcd4;
+        }
+
+        .tech-security-notice {
+            margin-top: 25px;
+            padding: 10px;
+            background: rgba(255, 193, 7, 0.1);
+            border-radius: 5px;
+            border-left: 3px solid #ffc107;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* Interfaces de aplicación */
+        .app-interface {
+            display: none;
+            min-height: 100vh;
+        }
+
+        .app-interface.active {
+            display: block;
+            animation: fadeIn 0.8s ease;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: white;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .sidebar.show {
+            transform: translateX(0);
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            background: var(--gradient-primary);
+            color: white;
+            text-align: center;
+        }
+
+        .sidebar-nav {
+            padding: 20px 0;
+        }
+
+        .sidebar-nav ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar-nav li {
+            margin: 5px 0;
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: #333;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-nav a:hover,
+        .sidebar-nav a.active {
+            background: #f8f9fa;
+            color: var(--primary-color);
+            border-left-color: var(--primary-color);
+        }
+
+        .sidebar-nav i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 0;
+            min-height: 100vh;
+            transition: margin-left 0.3s ease;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+
+        .main-content.with-sidebar {
+            margin-left: var(--sidebar-width);
+        }
+
+        .app-header {
+            background: rgba(255, 255, 255, 0.98);
+            padding: 15px 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .sidebar-toggle {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            margin-right: 15px;
+            cursor: pointer;
+            color: var(--primary-color);
+        }
+
+        .app-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin: 0;
+            color: var(--dark-color);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .content-area {
+            padding: 30px;
+        }
+
+        /* Cards */
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .info-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+
+        .trip-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .trip-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .trip-image {
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .trip-content {
+            padding: 20px;
+        }
+
+        /* Content Sections */
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        /* AI Planner Specific Styles */
+        .ai-planner-interface {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            padding: 30px;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .planner-step {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .planner-visualization {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            min-height: 300px;
+        }
+
+        /* Animaciones */
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0) translateX(0);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 1;
+            }
+
+            90% {
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(-100vh) translateX(100px);
+                opacity: 0;
+            }
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Admin Panel Styles */
+        .admin-login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .admin-login-screen.active {
+            display: flex;
+        }
+
+        .admin-login-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 40px;
+            width: 400px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .admin-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .admin-stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Login Prompt */
+        .login-prompt {
+            background: linear-gradient(135deg, #3a86ff, #8338ec);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .login-prompt p {
+            margin: 0;
+            font-weight: 500;
+        }
+
+        /* Modal de confirmación */
+        .confirmation-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .confirmation-modal.active {
+            display: flex;
+        }
+
+        .confirmation-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        /* Notificaciones */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            color: white;
+            z-index: 9999;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+        }
+
+        .notification.error {
+            background: linear-gradient(135deg, #f44336, #d32f2f);
+        }
+
+        .notification.info {
+            background: linear-gradient(135deg, #2196F3, #1976D2);
+        }
+
+        .notification.warning {
+            background: linear-gradient(135deg, #ff9800, #ed6c02);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .role-selection {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .role-card {
+                width: 100%;
+                max-width: 320px;
+            }
+
+            .main-content.with-sidebar {
+                margin-left: 0;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            .content-area {
+                padding: 20px;
+            }
+
+            .app-header {
+                flex-direction: column;
+                gap: 15px;
+                padding: 15px;
+            }
+
+            .tech-login-container {
+                width: 90%;
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Pantalla de Bienvenida -->
+    <div class="welcome-screen" id="welcomeScreen">
+        <div class="welcome-content">
+            <div class="welcome-logo">
+                <i class="fas fa-globe-americas"></i>
+            </div>
+            <h1 class="welcome-title">TravelMate AI</h1>
+            <p class="welcome-subtitle">Planificación inteligente de viajes con tecnología de inteligencia artificial
+            </p>
+
+            <div class="role-selection">
+                <div class="role-card" id="userRoleCard">
+                    <i class="fas fa-user-tie"></i>
+                    <h3>Usuario</h3>
+                    <p>Explora destinos, planifica viajes y disfruta de experiencias personalizadas</p>
+                    <button class="btn btn-light btn-lg mt-3">Entrar como Usuario</button>
+                </div>
+
+                <div class="role-card" id="adminRoleCard">
+                    <i class="fas fa-user-cog"></i>
+                    <h3>Administrador</h3>
+                    <p>Gestiona usuarios, destinos y configuración del sistema</p>
+                    <button class="btn btn-light btn-lg mt-3">Acceder como Admin</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Técnico para Usuario -->
+    <div class="tech-login-screen" id="userLoginScreen">
+        <div class="tech-bg">
+            <div class="grid-line horizontal" style="top: 20%;"></div>
+            <div class="grid-line horizontal" style="top: 40%;"></div>
+            <div class="grid-line horizontal" style="top: 60%;"></div>
+            <div class="grid-line horizontal" style="top: 80%;"></div>
+            <div class="grid-line vertical" style="left: 20%;"></div>
+            <div class="grid-line vertical" style="left: 40%;"></div>
+            <div class="grid-line vertical" style="left: 60%;"></div>
+            <div class="grid-line vertical" style="left: 80%;"></div>
+        </div>
+
+        <div class="particles" id="userParticles"></div>
+
+        <div class="tech-login-container">
+            <div class="tech-logo">
+                <h1>TravelMate AI</h1>
+                <p>Sistema de Planificación de Viajes</p>
+            </div>
+
+            <div class="access-restricted">
+                <i class="fas fa-shield-alt"></i> Inicia sesión para una experiencia personalizada
+            </div>
+
+            <form class="tech-login-form" id="userLoginForm">
+                <div class="tech-form-group">
+                    <label for="userEmail"><i class="fas fa-envelope"></i> Email</label>
+                    <input type="email" id="userEmail" placeholder="Ingrese su email" autocomplete="off">
+                </div>
+
+                <div class="tech-form-group">
+                    <label for="userPassword"><i class="fas fa-lock"></i> Contraseña</label>
+                    <input type="password" id="userPassword" placeholder="Ingrese su contraseña">
+                </div>
+
+                <button type="submit" class="tech-login-btn">
+                    <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+                </button>
+
+                <a href="#" class="tech-back-link" id="skipUserLogin">
+                    <i class="fas fa-forward"></i> Continuar como invitado
+                </a>
+            </form>
+
+            <div class="tech-security-notice">
+                <strong><i class="fas fa-exclamation-triangle"></i> Nota:</strong> Puedes omitir el inicio de sesión y
+                explorar la aplicación como invitado.
+            </div>
+        </div>
+    </div>
+
+    <!-- Login de Administrador -->
+    <div class="admin-login-screen" id="adminLoginScreen">
+        <div class="tech-bg">
+            <div class="grid-line horizontal" style="top: 20%;"></div>
+            <div class="grid-line horizontal" style="top: 40%;"></div>
+            <div class="grid-line horizontal" style="top: 60%;"></div>
+            <div class="grid-line horizontal" style="top: 80%;"></div>
+            <div class="grid-line vertical" style="left: 20%;"></div>
+            <div class="grid-line vertical" style="left: 40%;"></div>
+            <div class="grid-line vertical" style="left: 60%;"></div>
+            <div class="grid-line vertical" style="left: 80%;"></div>
+        </div>
+
+        <div class="particles" id="adminParticles"></div>
+
+        <div class="tech-login-container">
+            <div class="tech-logo">
+                <h1>Panel de Administración</h1>
+                <p>Sistema de Gestión Técnica</p>
+            </div>
+
+            <div class="access-restricted">
+                <i class="fas fa-shield-alt"></i> Acceso restringido al personal autorizado
+            </div>
+
+            <form class="tech-login-form" id="adminLoginForm">
+                <div class="tech-form-group">
+                    <label for="adminUsername"><i class="fas fa-user"></i> Usuario Admin</label>
+                    <input type="text" id="adminUsername" placeholder="Ingrese su usuario" autocomplete="off">
+                </div>
+
+                <div class="tech-form-group">
+                    <label for="adminPassword"><i class="fas fa-lock"></i> Contraseña</label>
+                    <input type="password" id="adminPassword" placeholder="Ingrese su contraseña">
+                </div>
+
+                <button type="submit" class="tech-login-btn">
+                    <i class="fas fa-sign-in-alt"></i> Acceder al Sistema
+                </button>
+
+                <a href="#" class="tech-back-link" id="backToWelcomeFromAdminLogin">
+                    <i class="fas fa-arrow-left"></i> Volver al inicio
+                </a>
+            </form>
+
+            <div class="tech-security-notice">
+                <strong><i class="fas fa-exclamation-triangle"></i> Nota de seguridad:</strong> Este sistema está
+                protegido. Todas las actividades son monitoreadas y registradas.
+            </div>
+        </div>
+    </div>
+
+    <!-- Interfaz de Usuario -->
+    <div class="app-interface" id="userInterface">
+        <!-- Sidebar -->
+        <div class="sidebar" id="clientSidebar">
+            <div class="sidebar-header">
+                <h4><i class="fas fa-user-tie me-2"></i>TravelMate AI</h4>
+                <p class="mb-0" id="userGreeting">Bienvenido, Usuario</p>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="#" class="nav-link active" data-section="client-dashboard"><i
+                                class="fas fa-tachometer-alt"></i>Dashboard</a></li>
+                    <li><a href="#" class="nav-link" data-section="client-explore"><i class="fas fa-search"></i>Explorar
+                            Destinos</a></li>
+                    <li><a href="#" class="nav-link" data-section="client-planner"><i
+                                class="fas fa-route"></i>Planificador IA</a></li>
+                    <li><a href="#" class="nav-link" data-section="client-trips"><i class="fas fa-suitcase"></i>Mis
+                            Viajes</a></li>
+                    <li><a href="#" class="nav-link" data-section="client-bookings"><i
+                                class="fas fa-calendar-check"></i>Reservas</a></li>
+                    <li><a href="#" class="nav-link" data-section="client-profile"><i class="fas fa-user-edit"></i>Mi
+                            Perfil</a></li>
+                </ul>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content" id="clientMainContent">
+            <div class="app-header">
+                <div class="d-flex align-items-center">
+                    <button class="sidebar-toggle" id="clientSidebarToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 class="app-title">TravelMate AI</h1>
+                </div>
+                <div class="header-actions">
+                    <div id="guestActions">
+                        <button class="btn btn-outline-primary btn-sm" id="showUserLoginBtn">
+                            <i class="fas fa-sign-in-alt me-1"></i>Iniciar Sesión
+                        </button>
+                    </div>
+                    <div id="userActions" style="display: none;">
+                        <button class="btn btn-outline-primary btn-sm" id="upgradePlanBtn">
+                            <i class="fas fa-crown me-1"></i>Mejorar Plan
+                        </button>
+                        <div class="user-avatar" id="userAvatar">US</div>
+                    </div>
+                    <button class="btn btn-outline-secondary btn-sm" id="returnToWelcomeFromClient">
+                        <i class="fas fa-home me-1"></i>Salir
+                    </button>
+                </div>
+            </div>
+
+            <div class="content-area">
+                <!-- Login Prompt -->
+                <div class="login-prompt" id="loginPrompt">
+                    <p><i class="fas fa-info-circle me-2"></i>Inicia sesión para desbloquear todas las funciones y
+                        guardar tu progreso</p>
+                    <div>
+                        <button class="btn btn-light btn-sm me-2" id="showUserLoginFromPrompt">Iniciar Sesión</button>
+                        <button class="btn btn-outline-light btn-sm" id="closeLoginPrompt">Cerrar</button>
+                    </div>
+                </div>
+
+                <!-- Dashboard Section -->
+                <div class="content-section active" id="client-dashboard">
+                    <h2>Dashboard de Viajes</h2>
+                    <p class="text-muted mb-4">Resumen de tu actividad de viajes y recomendaciones personalizadas</p>
+
+                    <div class="row mb-4">
+                        <div class="col-md-3 mb-3">
+                            <div class="stat-card">
+                                <h3>5</h3>
+                                <p>Viajes Planificados</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="stat-card">
+                                <h3>12</h3>
+                                <p>Destinos Explorados</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="stat-card">
+                                <h3>$2,450</h3>
+                                <p>Ahorros Totales</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="stat-card">
+                                <h3>3</h3>
+                                <p>Alertas Activas</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <div class="info-card">
+                                <h4>Próximos Viajes</h4>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <div class="trip-card">
+                                            <div class="trip-image"
+                                                style="background-image: url('https://images.unsplash.com/photo-1502602898657-3e91760cbb34?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80')">
+                                            </div>
+                                            <div class="trip-content">
+                                                <h5>París, Francia</h5>
+                                                <p class="text-muted">15-22 Oct 2023</p>
+                                                <span class="badge bg-success">Confirmado</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <div class="trip-card">
+                                            <div class="trip-image"
+                                                style="background-image: url('https://images.unsplash.com/photo-1537953773345-d172ccf13cf1?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80')">
+                                            </div>
+                                            <div class="trip-content">
+                                                <h5>Bali, Indonesia</h5>
+                                                <p class="text-muted">5-12 Nov 2023</p>
+                                                <span class="badge bg-warning">Pendiente</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="info-card">
+                                <h4>Recomendaciones de IA</h4>
+                                <div class="d-flex align-items-center mb-3">
+                                    <img src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80"
+                                        class="rounded me-3" width="60" height="60">
+                                    <div>
+                                        <h6 class="mb-0">Kyoto, Japón</h6>
+                                        <small class="text-muted">92% de compatibilidad</small>
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-center">
+                                    <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80"
+                                        class="rounded me-3" width="60" height="60">
+                                    <div>
+                                        <h6 class="mb-0">Reykjavik, Islandia</h6>
+                                        <small class="text-muted">87% de compatibilidad</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Explore Destinations Section -->
+                <div class="content-section" id="client-explore">
+                    <h2>Explorar Destinos</h2>
+                    <p class="text-muted mb-4">Descubre lugares increíbles alrededor del mundo</p>
+
+                    <div class="info-card">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <input type="text" class="form-control" id="destinationSearch"
+                                    placeholder="Buscar destinos...">
+                            </div>
+                            <div class="col-md-3">
+                                <select class="form-control" id="destinationTypeFilter">
+                                    <option value="all">Todos los tipos</option>
+                                    <option value="beach">Playa</option>
+                                    <option value="mountain">Montaña</option>
+                                    <option value="city">Ciudad</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <select class="form-control" id="destinationBudgetFilter">
+                                    <option value="all">Todos los presupuestos</option>
+                                    <option value="budget">Económico</option>
+                                    <option value="moderate">Moderado</option>
+                                    <option value="luxury">Lujoso</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row" id="destinationsContainer">
+                        <!-- Destinations will be dynamically loaded here -->
+                    </div>
+                </div>
+
+                <!-- AI Planner Section -->
+                <div class="content-section" id="client-planner">
+                    <h2>Planificador de Viajes con IA</h2>
+                    <p class="text-muted mb-4">Crea itinerarios personalizados con la ayuda de nuestra inteligencia
+                        artificial</p>
+
+                    <div class="ai-planner-interface">
+                        <h4 class="text-white mb-4"><i class="fas fa-robot me-2"></i>Asistente de Planificación</h4>
+
+                        <div class="planner-step">
+                            <h5 class="text-white">Paso 1: Destino y Fechas</h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <input type="text" class="form-control mb-2" id="plannerDestination"
+                                        placeholder="¿A dónde quieres viajar?">
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="date" class="form-control mb-2" id="plannerStartDate"
+                                        placeholder="Fecha de ida">
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="date" class="form-control mb-2" id="plannerEndDate"
+                                        placeholder="Fecha de vuelta">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="planner-step">
+                            <h5 class="text-white">Paso 2: Preferencias de Viaje</h5>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <select class="form-control mb-2" id="plannerTripType">
+                                        <option value="">Tipo de viaje</option>
+                                        <option value="adventure">Aventura</option>
+                                        <option value="relaxation">Relajación</option>
+                                        <option value="cultural">Cultural</option>
+                                        <option value="romantic">Romántico</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <select class="form-control mb-2" id="plannerBudget">
+                                        <option value="">Presupuesto</option>
+                                        <option value="budget">Económico ($500-1000)</option>
+                                        <option value="moderate">Moderado ($1000-2500)</option>
+                                        <option value="luxury">Lujoso ($2500+)</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <select class="form-control mb-2" id="plannerTravelers">
+                                        <option value="">Viajeros</option>
+                                        <option value="solo">Solo</option>
+                                        <option value="couple">Pareja</option>
+                                        <option value="family">Familia</option>
+                                        <option value="group">Grupo</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-light w-100" id="generateItineraryBtn">
+                            <i class="fas fa-magic me-2"></i>Generar Itinerario con IA
+                        </button>
+                    </div>
+
+                    <div class="planner-visualization" id="itineraryPreview">
+                        <h4>Vista Previa del Itinerario</h4>
+                        <p class="text-muted">Tu itinerario personalizado aparecerá aquí</p>
+                        <div class="text-center py-5" id="emptyItinerary">
+                            <i class="fas fa-route fa-3x text-muted mb-3"></i>
+                            <p>Completa los pasos anteriores para generar tu itinerario</p>
+                        </div>
+                        <div id="itineraryContent" style="display: none;">
+                            <!-- Itinerary content will be dynamically loaded here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- My Trips Section -->
+                <div class="content-section" id="client-trips">
+                    <h2>Mis Viajes</h2>
+                    <p class="text-muted mb-4">Gestiona y revisa todos tus viajes planificados</p>
+
+                    <div class="info-card">
+                        <h4>Viajes Activos</h4>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Destino</th>
+                                        <th>Fechas</th>
+                                        <th>Estado</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tripsTableBody">
+                                    <!-- Trips will be dynamically loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bookings Section -->
+                <div class="content-section" id="client-bookings">
+                    <h2>Mis Reservas</h2>
+                    <p class="text-muted mb-4">Gestiona todas tus reservas de vuelos, hoteles y actividades</p>
+
+                    <div class="info-card">
+                        <h4>Reservas Activas</h4>
+                        <div class="row" id="bookingsContainer">
+                            <!-- Bookings will be dynamically loaded here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Section -->
+                <div class="content-section" id="client-profile">
+                    <h2>Mi Perfil</h2>
+                    <p class="text-muted mb-4">Gestiona tu información personal y preferencias</p>
+
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="info-card text-center">
+                                <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80"
+                                    class="rounded-circle mb-3" width="80" height="80">
+                                <h4 id="profileName">Usuario TravelMate</h4>
+                                <p class="text-muted">Miembro desde Enero 2023</p>
+                                <span class="badge bg-primary" id="profilePlan">Plan Básico</span>
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <div class="info-card">
+                                <h4>Información Personal</h4>
+                                <form id="profileForm">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label class="form-label">Nombre</label>
+                                                <input type="text" class="form-control" value="Usuario"
+                                                    id="profileFirstName">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label class="form-label">Email</label>
+                                                <input type="email" class="form-control" value="usuario@email.com"
+                                                    id="profileEmail">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">Actualizar Perfil</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interfaz de Administrador -->
+    <div class="app-interface" id="adminInterface">
+        <!-- Sidebar -->
+        <div class="sidebar" id="adminSidebar">
+            <div class="sidebar-header" style="background: var(--gradient-secondary);">
+                <h4><i class="fas fa-user-cog me-2"></i>Panel Admin</h4>
+                <p class="mb-0">Administrador del Sistema</p>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="#" class="nav-link active" data-section="admin-dashboard"><i
+                                class="fas fa-tachometer-alt"></i>Dashboard</a></li>
+                    <li><a href="#" class="nav-link" data-section="admin-users"><i class="fas fa-users"></i>Gestión de
+                            Usuarios</a></li>
+                    <li><a href="#" class="nav-link" data-section="admin-destinations"><i
+                                class="fas fa-globe-americas"></i>Destinos</a></li>
+                    <li><a href="#" class="nav-link" data-section="admin-bookings"><i
+                                class="fas fa-calendar-check"></i>Reservas</a></li>
+                    <li><a href="#" class="nav-link" data-section="admin-analytics"><i
+                                class="fas fa-chart-bar"></i>Analíticas</a></li>
+                    <li><a href="#" class="nav-link" data-section="admin-settings"><i
+                                class="fas fa-cogs"></i>Configuración</a></li>
+                </ul>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content" id="adminMainContent">
+            <div class="app-header">
+                <div class="d-flex align-items-center">
+                    <button class="sidebar-toggle" id="adminSidebarToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 class="app-title">TravelMate AI - Administración</h1>
+                </div>
+                <div class="header-actions">
+                    <span class="badge bg-warning me-2" id="adminAlertsCount">3 Alertas</span>
+                    <div class="user-avatar" style="background: var(--gradient-secondary);">AD</div>
+                    <button class="btn btn-outline-secondary btn-sm" id="returnToWelcomeFromAdmin">
+                        <i class="fas fa-home me-1"></i>Salir
+                    </button>
+                </div>
+            </div>
+
+            <div class="content-area">
+                <!-- Admin Dashboard -->
+                <div class="content-section active" id="admin-dashboard">
+                    <h2>Dashboard Administrativo</h2>
+                    <p class="text-muted mb-4">Vista general del sistema TravelMate AI</p>
+
+                    <div class="admin-stats-grid">
+                        <div class="admin-stat-card">
+                            <h3 id="adminActiveUsers">1,247</h3>
+                            <p>Usuarios Activos</p>
+                            <span class="text-success">↑ 12% este mes</span>
+                        </div>
+                        <div class="admin-stat-card">
+                            <h3 id="adminPlannedTrips">3,892</h3>
+                            <p>Viajes Planificados</p>
+                            <span class="text-success">↑ 8% este mes</span>
+                        </div>
+                        <div class="admin-stat-card">
+                            <h3 id="adminMonthlyRevenue">$89,450</h3>
+                            <p>Ingresos del Mes</p>
+                            <span class="text-success">↑ 15% este mes</span>
+                        </div>
+                        <div class="admin-stat-card">
+                            <h3 id="adminActiveDestinations">156</h3>
+                            <p>Destinos Activos</p>
+                            <span class="text-success">↑ 5% este mes</span>
+                        </div>
+                    </div>
+
+                    <div class="info-card">
+                        <h4>Actividad Reciente del Sistema</h4>
+                        <div class="list-group" id="adminActivityList">
+                            <!-- Activity items will be dynamically loaded here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Users Management -->
+                <div class="content-section" id="admin-users">
+                    <h2>Gestión de Usuarios</h2>
+                    <p class="text-muted mb-4">Administra los usuarios del sistema</p>
+
+                    <div class="info-card">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h4 class="mb-0">Lista de Usuarios</h4>
+                            <button class="btn btn-primary btn-sm" id="addUserBtn">
+                                <i class="fas fa-plus me-1"></i>Nuevo Usuario
+                            </button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Usuario</th>
+                                        <th>Email</th>
+                                        <th>Plan</th>
+                                        <th>Estado</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminUsersTable">
+                                    <!-- Users will be dynamically loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Additional admin sections would continue here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de confirmación -->
+    <div class="confirmation-modal" id="confirmationModal">
+        <div class="confirmation-content">
+            <h4 id="confirmationTitle">Confirmar Acción</h4>
+            <p id="confirmationMessage">¿Estás seguro de que deseas realizar esta acción?</p>
+            <div class="d-flex justify-content-end gap-2">
+                <button class="btn btn-secondary" id="confirmationCancel">Cancelar</button>
+                <button class="btn btn-primary" id="confirmationConfirm">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notificaciones -->
+    <div class="notification" id="notification"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- JavaScript Personalizado -->
+    <script>
+        // Estado de la aplicación
+        const AppState = {
+            currentUser: null,
+            currentInterface: null,
+            isAdmin: false,
+            isLoggedIn: false,
+            userTrips: [],
+            userBookings: [],
+            destinations: [
+                {
+                    id: 1,
+                    name: "París, Francia",
+                    description: "La ciudad del amor, famosa por su arte y cultura",
+                    type: "city",
+                    budget: "luxury",
+                    image: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+                    rating: 4
+                },
+                {
+                    id: 2,
+                    name: "Bali, Indonesia",
+                    description: "Paraíso tropical con playas espectaculares",
+                    type: "beach",
+                    budget: "moderate",
+                    image: "https://images.unsplash.com/photo-1537953773345-d172ccf13cf1?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+                    rating: 5
+                },
+                {
+                    id: 3,
+                    name: "Tokio, Japón",
+                    description: "Futurista metrópolis que combina tradición y tecnología",
+                    type: "city",
+                    budget: "luxury",
+                    image: "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+                    rating: 4
+                },
+                {
+                    id: 4,
+                    name: "Montañas Rocosas, Canadá",
+                    description: "Impresionantes paisajes montañosos para los amantes de la naturaleza",
+                    type: "mountain",
+                    budget: "moderate",
+                    image: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+                    rating: 5
+                },
+                {
+                    id: 5,
+                    name: "Santorini, Grecia",
+                    description: "Isla paradisíaca con impresionantes puestas de sol",
+                    type: "beach",
+                    budget: "luxury",
+                    image: "https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+                    rating: 5
+                },
+                {
+                    id: 6,
+                    name: "Machu Picchu, Perú",
+                    description: "Antigua ciudadela inca en las montañas andinas",
+                    type: "mountain",
+                    budget: "budget",
+                    image: "https://images.unsplash.com/photo-1587595431973-160d0d94add1?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+                    rating: 5
+                }
+            ],
+            adminUsers: [
+                {
+                    id: 1,
+                    name: "Juan Pérez",
+                    email: "juan@email.com",
+                    plan: "premium",
+                    status: "active"
+                },
+                {
+                    id: 2,
+                    name: "María García",
+                    email: "maria@email.com",
+                    plan: "basic",
+                    status: "active"
+                },
+                {
+                    id: 3,
+                    name: "Carlos López",
+                    email: "carlos@email.com",
+                    plan: "premium",
+                    status: "inactive"
+                }
+            ]
+        };
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function () {
+            createParticles();
+            setupEventListeners();
+            showWelcomeScreen();
+            loadSampleData();
+        });
+
+        // Crear partículas animadas
+        function createParticles() {
+            const userParticles = document.getElementById('userParticles');
+            const adminParticles = document.getElementById('adminParticles');
+            const particleCount = 20;
+
+            [userParticles, adminParticles].forEach(container => {
+                for (let i = 0; i < particleCount; i++) {
+                    const particle = document.createElement('div');
+                    particle.classList.add('particle');
+
+                    const size = Math.random() * 4 + 2;
+                    const left = Math.random() * 100;
+                    const top = Math.random() * 100 + 100;
+                    const delay = Math.random() * 15;
+
+                    particle.style.width = `${size}px`;
+                    particle.style.height = `${size}px`;
+                    particle.style.left = `${left}%`;
+                    particle.style.top = `${top}%`;
+                    particle.style.animationDelay = `${delay}s`;
+
+                    container.appendChild(particle);
+                }
+            });
+        }
+
+        // Configurar event listeners
+        function setupEventListeners() {
+            // Botones de selección de rol
+            document.getElementById('userRoleCard').addEventListener('click', () => selectRole('user'));
+            document.getElementById('adminRoleCard').addEventListener('click', () => selectRole('admin'));
+
+            // Botones dentro de las tarjetas de rol
+            document.querySelectorAll('.role-card button').forEach(button => {
+                button.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    const card = this.closest('.role-card');
+                    if (card.id === 'userRoleCard') {
+                        selectRole('user');
+                    } else {
+                        selectRole('admin');
+                    }
+                });
+            });
+
+            // Login de usuario
+            document.getElementById('showUserLoginBtn').addEventListener('click', showUserLogin);
+            document.getElementById('showUserLoginFromPrompt').addEventListener('click', showUserLogin);
+            document.getElementById('userLoginForm').addEventListener('submit', handleUserLogin);
+            document.getElementById('skipUserLogin').addEventListener('click', skipUserLogin);
+
+            // Login de administrador
+            document.getElementById('adminLoginForm').addEventListener('submit', handleAdminLogin);
+            document.getElementById('backToWelcomeFromAdminLogin').addEventListener('click', returnToWelcome);
+
+            // Cerrar prompt de login
+            document.getElementById('closeLoginPrompt').addEventListener('click', closeLoginPrompt);
+
+            // Botones de retorno
+            document.getElementById('returnToWelcomeFromClient').addEventListener('click', returnToWelcome);
+            document.getElementById('returnToWelcomeFromAdmin').addEventListener('click', returnToWelcome);
+
+            // Sidebar toggle
+            document.getElementById('clientSidebarToggle').addEventListener('click', () => toggleSidebar('client'));
+            document.getElementById('adminSidebarToggle').addEventListener('click', () => toggleSidebar('admin'));
+
+            // Navegación del sidebar
+            document.querySelectorAll('.sidebar-nav a').forEach(link => {
+                link.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const sectionId = this.getAttribute('data-section');
+                    const interfaceType = this.closest('.app-interface').id.includes('admin') ? 'admin' : 'client';
+                    showSection(interfaceType, sectionId);
+                    updateActiveNavLink(this);
+
+                    // Cargar datos específicos de la sección
+                    if (sectionId === 'client-explore') {
+                        loadDestinations();
+                    } else if (sectionId === 'client-trips') {
+                        loadUserTrips();
+                    } else if (sectionId === 'client-bookings') {
+                        loadUserBookings();
+                    } else if (sectionId === 'admin-users') {
+                        loadAdminUsers();
+                    } else if (sectionId === 'admin-dashboard') {
+                        loadAdminDashboard();
+                    }
+                });
+            });
+
+            // Cerrar login al hacer clic fuera
+            document.getElementById('userLoginScreen').addEventListener('click', function (e) {
+                if (e.target === this) {
+                    skipUserLogin();
+                }
+            });
+
+            // Botón de mejora de plan
+            document.getElementById('upgradePlanBtn').addEventListener('click', handleUpgradePlan);
+
+            // Formulario de perfil
+            document.getElementById('profileForm').addEventListener('submit', handleProfileUpdate);
+
+            // Filtros de destinos
+            document.getElementById('destinationSearch').addEventListener('input', filterDestinations);
+            document.getElementById('destinationTypeFilter').addEventListener('change', filterDestinations);
+            document.getElementById('destinationBudgetFilter').addEventListener('change', filterDestinations);
+
+            // Planificador de IA
+            document.getElementById('generateItineraryBtn').addEventListener('click', generateItinerary);
+
+            // Modal de confirmación
+            document.getElementById('confirmationCancel').addEventListener('click', closeConfirmationModal);
+            document.getElementById('confirmationConfirm').addEventListener('click', executeConfirmedAction);
+
+            // Botón de agregar usuario en admin
+            document.getElementById('addUserBtn').addEventListener('click', showAddUserForm);
+        }
+
+        // Mostrar pantalla de bienvenida
+        function showWelcomeScreen() {
+            document.getElementById('welcomeScreen').classList.remove('hidden');
+            document.querySelectorAll('.app-interface').forEach(interface => {
+                interface.classList.remove('active');
+            });
+            document.getElementById('userLoginScreen').classList.remove('active');
+            document.getElementById('adminLoginScreen').classList.remove('active');
+        }
+
+        // Seleccionar rol
+        function selectRole(role) {
+            AppState.currentInterface = role;
+
+            if (role === 'user') {
+                document.getElementById('welcomeScreen').classList.add('hidden');
+                document.getElementById('userLoginScreen').classList.add('active');
+            } else if (role === 'admin') {
+                document.getElementById('welcomeScreen').classList.add('hidden');
+                document.getElementById('adminLoginScreen').classList.add('active');
+            }
+        }
+
+        // Mostrar login de usuario
+        function showUserLogin() {
+            document.getElementById('userLoginScreen').classList.add('active');
+        }
+
+        // Saltar login de usuario
+        function skipUserLogin() {
+            document.getElementById('userLoginScreen').classList.remove('active');
+            document.getElementById('userInterface').classList.add('active');
+            initializeSidebar('client');
+            updateUserInterface();
+        }
+
+        // Cerrar prompt de login
+        function closeLoginPrompt() {
+            document.getElementById('loginPrompt').style.display = 'none';
+        }
+
+        // Manejar login de usuario
+        function handleUserLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('userEmail').value;
+            const password = document.getElementById('userPassword').value;
+
+            if (email && password) {
+                AppState.currentUser = {
+                    name: email.split('@')[0],
+                    email: email,
+                    plan: 'premium'
+                };
+                AppState.isLoggedIn = true;
+
+                document.getElementById('userLoginScreen').classList.remove('active');
+                document.getElementById('userInterface').classList.add('active');
+                initializeSidebar('client');
+                updateUserInterface();
+
+                showNotification('¡Bienvenido de nuevo!', 'success');
+            } else {
+                showNotification('Por favor, completa todos los campos', 'error');
+            }
+        }
+
+        // Manejar login de administrador
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('adminUsername').value;
+            const password = document.getElementById('adminPassword').value;
+
+            if (username === 'admin' && password === 'admin123') {
+                AppState.isAdmin = true;
+                document.getElementById('adminLoginScreen').classList.remove('active');
+                document.getElementById('adminInterface').classList.add('active');
+                initializeSidebar('admin');
+                showNotification('Acceso de administrador concedido', 'success');
+            } else {
+                showNotification('Credenciales incorrectas', 'error');
+            }
+        }
+
+        // Actualizar interfaz de usuario
+        function updateUserInterface() {
+            if (AppState.isLoggedIn && AppState.currentUser) {
+                document.getElementById('userGreeting').textContent = `Bienvenido, ${AppState.currentUser.name}`;
+                document.getElementById('profileName').textContent = AppState.currentUser.name;
+                document.getElementById('profileEmail').value = AppState.currentUser.email;
+                document.getElementById('profileFirstName').value = AppState.currentUser.name;
+                document.getElementById('profilePlan').textContent = `Plan ${AppState.currentUser.plan.charAt(0).toUpperCase() + AppState.currentUser.plan.slice(1)}`;
+
+                document.getElementById('userAvatar').textContent = AppState.currentUser.name.split(' ').map(n => n[0]).join('').toUpperCase();
+
+                document.getElementById('guestActions').style.display = 'none';
+                document.getElementById('userActions').style.display = 'flex';
+                document.getElementById('loginPrompt').style.display = 'none';
+            } else {
+                document.getElementById('guestActions').style.display = 'block';
+                document.getElementById('userActions').style.display = 'none';
+                document.getElementById('loginPrompt').style.display = 'flex';
+            }
+        }
+
+        // Inicializar sidebar
+        function initializeSidebar(type) {
+            const sidebar = document.getElementById(type + 'Sidebar');
+            const mainContent = document.getElementById(type + 'MainContent');
+
+            if (window.innerWidth > 768) {
+                sidebar.classList.add('show');
+                mainContent.classList.add('with-sidebar');
+            }
+        }
+
+        // Toggle sidebar
+        function toggleSidebar(type) {
+            const sidebar = document.getElementById(type + 'Sidebar');
+            const mainContent = document.getElementById(type + 'MainContent');
+            sidebar.classList.toggle('show');
+            mainContent.classList.toggle('with-sidebar');
+        }
+
+        // Mostrar sección
+        function showSection(interfaceType, sectionId) {
+            const prefix = interfaceType === 'admin' ? 'admin' : 'client';
+            document.querySelectorAll(`#${prefix}Interface .content-section`).forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+        }
+
+        // Actualizar enlace de navegación activo
+        function updateActiveNavLink(activeLink) {
+            const sidebar = activeLink.closest('.sidebar');
+            sidebar.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            activeLink.classList.add('active');
+        }
+
+        // Volver a la pantalla de bienvenida
+        function returnToWelcome() {
+            AppState.currentUser = null;
+            AppState.currentInterface = null;
+            AppState.isAdmin = false;
+            AppState.isLoggedIn = false;
+            showWelcomeScreen();
+        }
+
+        // Cargar datos de ejemplo
+        function loadSampleData() {
+            // Datos de ejemplo para viajes
+            AppState.userTrips = [
+                {
+                    id: 1,
+                    destination: "París, Francia",
+                    description: "Tour Cultural",
+                    startDate: "2023-10-15",
+                    endDate: "2023-10-22",
+                    status: "confirmed",
+                    image: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
+                },
+                {
+                    id: 2,
+                    destination: "Bali, Indonesia",
+                    description: "Vacaciones en Playa",
+                    startDate: "2023-11-05",
+                    endDate: "2023-11-12",
+                    status: "pending",
+                    image: "https://images.unsplash.com/photo-1537953773345-d172ccf13cf1?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
+                }
+            ];
+
+            // Datos de ejemplo para reservas
+            AppState.userBookings = [
+                {
+                    id: 1,
+                    type: "flight",
+                    title: "Vuelo a París",
+                    details: "Air France • 15 Oct 2023",
+                    status: "confirmed"
+                },
+                {
+                    id: 2,
+                    type: "hotel",
+                    title: "Hotel Plaza",
+                    details: "15-22 Oct 2023 • 7 noches",
+                    status: "confirmed"
+                }
+            ];
+        }
+
+        // Cargar destinos
+        function loadDestinations() {
+            const container = document.getElementById('destinationsContainer');
+            container.innerHTML = '';
+
+            AppState.destinations.forEach(destination => {
+                const stars = '★'.repeat(destination.rating) + '☆'.repeat(5 - destination.rating);
+
+                const destinationCard = document.createElement('div');
+                destinationCard.className = 'col-md-4 mb-4';
+                destinationCard.innerHTML = `
+                    <div class="trip-card">
+                        <div class="trip-image" style="background-image: url('${destination.image}')">
+                        </div>
+                        <div class="trip-content">
+                            <h5>${destination.name}</h5>
+                            <p class="text-muted">${destination.description}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge ${getBadgeClass(destination.type)}">${getTypeName(destination.type)}</span>
+                                <span class="text-warning">${stars}</span>
+                            </div>
+                            <button class="btn btn-primary btn-sm mt-3 w-100 add-to-trip-btn" data-id="${destination.id}">
+                                <i class="fas fa-plus me-1"></i>Agregar a Mis Viajes
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                container.appendChild(destinationCard);
+            });
+
+            // Agregar event listeners a los botones
+            document.querySelectorAll('.add-to-trip-btn').forEach(button => {
+                button.addEventListener('click', function () {
+                    const destinationId = parseInt(this.getAttribute('data-id'));
+                    addDestinationToTrips(destinationId);
+                });
+            });
+        }
+
+        // Filtrar destinos
+        function filterDestinations() {
+            const searchTerm = document.getElementById('destinationSearch').value.toLowerCase();
+            const typeFilter = document.getElementById('destinationTypeFilter').value;
+            const budgetFilter = document.getElementById('destinationBudgetFilter').value;
+
+            const filteredDestinations = AppState.destinations.filter(destination => {
+                const matchesSearch = destination.name.toLowerCase().includes(searchTerm) ||
+                    destination.description.toLowerCase().includes(searchTerm);
+                const matchesType = typeFilter === 'all' || destination.type === typeFilter;
+                const matchesBudget = budgetFilter === 'all' || destination.budget === budgetFilter;
+
+                return matchesSearch && matchesType && matchesBudget;
+            });
+
+            const container = document.getElementById('destinationsContainer');
+            container.innerHTML = '';
+
+            if (filteredDestinations.length === 0) {
+                container.innerHTML = `
+                    <div class="col-12 text-center py-5">
+                        <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                        <p>No se encontraron destinos que coincidan con los criterios de búsqueda.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filteredDestinations.forEach(destination => {
+                const stars = '★'.repeat(destination.rating) + '☆'.repeat(5 - destination.rating);
+
+                const destinationCard = document.createElement('div');
+                destinationCard.className = 'col-md-4 mb-4';
+                destinationCard.innerHTML = `
+                    <div class="trip-card">
+                        <div class="trip-image" style="background-image: url('${destination.image}')">
+                        </div>
+                        <div class="trip-content">
+                            <h5>${destination.name}</h5>
+                            <p class="text-muted">${destination.description}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge ${getBadgeClass(destination.type)}">${getTypeName(destination.type)}</span>
+                                <span class="text-warning">${stars}</span>
+                            </div>
+                            <button class="btn btn-primary btn-sm mt-3 w-100 add-to-trip-btn" data-id="${destination.id}">
+                                <i class="fas fa-plus me-1"></i>Agregar a Mis Viajes
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                container.appendChild(destinationCard);
+            });
+
+            // Agregar event listeners a los botones
+            document.querySelectorAll('.add-to-trip-btn').forEach(button => {
+                button.addEventListener('click', function () {
+                    const destinationId = parseInt(this.getAttribute('data-id'));
+                    addDestinationToTrips(destinationId);
+                });
+            });
+        }
+
+        // Obtener clase de badge según el tipo
+        function getBadgeClass(type) {
+            switch (type) {
+                case 'beach': return 'bg-success';
+                case 'mountain': return 'bg-info';
+                case 'city': return 'bg-primary';
+                default: return 'bg-secondary';
+            }
+        }
+
+        // Obtener nombre del tipo
+        function getTypeName(type) {
+            switch (type) {
+                case 'beach': return 'Playa';
+                case 'mountain': return 'Montaña';
+                case 'city': return 'Ciudad';
+                default: return 'Otro';
+            }
+        }
+
+        // Agregar destino a viajes
+        function addDestinationToTrips(destinationId) {
+            const destination = AppState.destinations.find(d => d.id === destinationId);
+            if (!destination) return;
+
+            // Verificar si ya existe en los viajes
+            const existingTrip = AppState.userTrips.find(trip => trip.destination === destination.name);
+            if (existingTrip) {
+                showNotification('Este destino ya está en tus viajes', 'warning');
+                return;
+            }
+
+            // Crear nuevo viaje
+            const newTrip = {
+                id: AppState.userTrips.length + 1,
+                destination: destination.name,
+                description: destination.description,
+                startDate: getFutureDate(30), // 30 días en el futuro
+                endDate: getFutureDate(37), // 37 días en el futuro
+                status: "pending",
+                image: destination.image
+            };
+
+            AppState.userTrips.push(newTrip);
+            showNotification(`¡${destination.name} agregado a tus viajes!`, 'success');
+
+            // Si estamos en la sección de viajes, actualizar la lista
+            if (document.getElementById('client-trips').classList.contains('active')) {
+                loadUserTrips();
+            }
+        }
+
+        // Obtener fecha futura
+        function getFutureDate(days) {
+            const date = new Date();
+            date.setDate(date.getDate() + days);
+            return date.toISOString().split('T')[0];
+        }
+
+        // Cargar viajes del usuario
+        function loadUserTrips() {
+            const tableBody = document.getElementById('tripsTableBody');
+            tableBody.innerHTML = '';
+
+            if (AppState.userTrips.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="text-center py-4">
+                            <i class="fas fa-suitcase fa-2x text-muted mb-2"></i>
+                            <p class="text-muted">No tienes viajes planificados aún.</p>
+                            <button class="btn btn-primary" onclick="showSection('client', 'client-explore')">
+                                <i class="fas fa-search me-1"></i>Explorar Destinos
+                            </button>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            AppState.userTrips.forEach(trip => {
+                const statusBadge = trip.status === 'confirmed' ?
+                    '<span class="badge bg-success">Confirmado</span>' :
+                    '<span class="badge bg-warning">Pendiente</span>';
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <img src="${trip.image}" class="rounded me-3" width="40" height="40">
+                            <div>
+                                <strong>${trip.destination}</strong><br>
+                                <small class="text-muted">${trip.description}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${formatDateRange(trip.startDate, trip.endDate)}</td>
+                    <td>${statusBadge}</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary view-trip-btn" data-id="${trip.id}">Ver Detalles</button>
+                        <button class="btn btn-sm btn-outline-danger ms-1 delete-trip-btn" data-id="${trip.id}">Eliminar</button>
+                    </td>
+                `;
+
+                tableBody.appendChild(row);
+            });
+
+            // Agregar event listeners a los botones
+            document.querySelectorAll('.view-trip-btn').forEach(button => {
+                button.addEventListener('click', function () {
+                    const tripId = parseInt(this.getAttribute('data-id'));
+                    viewTripDetails(tripId);
+                });
+            });
+
+            document.querySelectorAll('.delete-trip-btn').forEach(button => {
+                button.addEventListener('click', function () {
+                    const tripId = parseInt(this.getAttribute('data-id'));
+                    deleteTrip(tripId);
+                });
+            });
+        }
+
+        // Formatear rango de fechas
+        function formatDateRange(startDate, endDate) {
+            const start = new Date(startDate);
+            const end = new Date(endDate);
+
+            const startFormatted = start.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+            const endFormatted = end.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+
+            return `${startFormatted} - ${endFormatted}`;
+        }
+
+        // Ver detalles del viaje
+        function viewTripDetails(tripId) {
+            const trip = AppState.userTrips.find(t => t.id === tripId);
+            if (!trip) return;
+
+            showNotification(`Mostrando detalles de ${trip.destination}`, 'info');
+            // En una aplicación real, aquí se mostraría un modal o página con detalles completos
+        }
+
+        // Eliminar viaje
+        function deleteTrip(tripId) {
+            const trip = AppState.userTrips.find(t => t.id === tripId);
+            if (!trip) return;
+
+            showConfirmationModal(
+                'Eliminar Viaje',
+                `¿Estás seguro de que deseas eliminar el viaje a ${trip.destination}?`,
+                () => {
+                    AppState.userTrips = AppState.userTrips.filter(t => t.id !== tripId);
+                    loadUserTrips();
+                    showNotification('Viaje eliminado correctamente', 'success');
+                }
+            );
+        }
+
+        // Cargar reservas del usuario
+        function loadUserBookings() {
+            const container = document.getElementById('bookingsContainer');
+            container.innerHTML = '';
+
+            if (AppState.userBookings.length === 0) {
+                container.innerHTML = `
+                    <div class="col-12 text-center py-4">
+                        <i class="fas fa-calendar-check fa-2x text-muted mb-2"></i>
+                        <p class="text-muted">No tienes reservas activas.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            AppState.userBookings.forEach(booking => {
+                const icon = booking.type === 'flight' ?
+                    '<i class="fas fa-plane text-primary me-2"></i>' :
+                    '<i class="fas fa-hotel text-warning me-2"></i>';
+
+                const bookingCard = document.createElement('div');
+                bookingCard.className = 'col-md-6 mb-3';
+                bookingCard.innerHTML = `
+                    <div class="trip-card">
+                        <div class="trip-content">
+                            <h5>${icon}${booking.title}</h5>
+                            <p class="text-muted">${booking.details}</p>
+                            <span class="badge bg-success">${booking.status === 'confirmed' ? 'Confirmado' : 'Pendiente'}</span>
+                        </div>
+                    </div>
+                `;
+
+                container.appendChild(bookingCard);
+            });
+        }
+
+        // Manejar actualización de perfil
+        function handleProfileUpdate(e) {
+            e.preventDefault();
+            const firstName = document.getElementById('profileFirstName').value;
+            const email = document.getElementById('profileEmail').value;
+
+            if (AppState.currentUser) {
+                AppState.currentUser.name = firstName;
+                AppState.currentUser.email = email;
+
+                updateUserInterface();
+                showNotification('Perfil actualizado correctamente', 'success');
+            }
+        }
+
+        // Manejar mejora de plan
+        function handleUpgradePlan() {
+            showConfirmationModal(
+                'Mejorar Plan',
+                '¿Estás seguro de que deseas mejorar a nuestro plan Premium por $9.99/mes?',
+                () => {
+                    if (AppState.currentUser) {
+                        AppState.currentUser.plan = 'premium';
+                        updateUserInterface();
+                        showNotification('¡Plan mejorado exitosamente!', 'success');
+                    }
+                }
+            );
+        }
+
+        // Generar itinerario con IA
+        function generateItinerary() {
+            const destination = document.getElementById('plannerDestination').value;
+            const startDate = document.getElementById('plannerStartDate').value;
+            const endDate = document.getElementById('plannerEndDate').value;
+            const tripType = document.getElementById('plannerTripType').value;
+            const budget = document.getElementById('plannerBudget').value;
+            const travelers = document.getElementById('plannerTravelers').value;
+
+            // Validación básica
+            if (!destination || !startDate || !endDate || !tripType || !budget || !travelers) {
+                showNotification('Por favor, completa todos los campos del planificador', 'error');
+                return;
+            }
+
+            // Simular procesamiento de IA
+            showNotification('Generando itinerario personalizado con IA...', 'info');
+
+            setTimeout(() => {
+                // Ocultar mensaje de vacío
+                document.getElementById('emptyItinerary').style.display = 'none';
+
+                // Mostrar contenido del itinerario
+                const itineraryContent = document.getElementById('itineraryContent');
+                itineraryContent.style.display = 'block';
+
+                // Generar contenido del itinerario
+                const itineraryHTML = `
+                    <h5 class="mb-3">Itinerario para ${destination}</h5>
+                    <div class="mb-4">
+                        <h6>Resumen del Viaje</h6>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>Tipo de viaje:</span>
+                                <span>${getTripTypeName(tripType)}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>Presupuesto:</span>
+                                <span>${getBudgetName(budget)}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>Viajeros:</span>
+                                <span>${getTravelersName(travelers)}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>Duración:</span>
+                                <span>${calculateTripDuration(startDate, endDate)} días</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h6>Actividades Recomendadas</h6>
+                        <div class="list-group">
+                            <div class="list-group-item">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">Día 1: Llegada y Aclimatación</h6>
+                                    <small>${formatDate(startDate)}</small>
+                                </div>
+                                <p class="mb-1">Check-in en el hotel, paseo por el centro de la ciudad y cena de bienvenida.</p>
+                            </div>
+                            <div class="list-group-item">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">Día 2: Exploración Principal</h6>
+                                    <small>${formatDate(addDays(startDate, 1))}</small>
+                                </div>
+                                <p class="mb-1">Visita a los principales puntos de interés y experiencias culturales.</p>
+                            </div>
+                            <div class="list-group-item">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">Día 3: Aventura y Naturaleza</h6>
+                                    <small>${formatDate(addDays(startDate, 2))}</small>
+                                </div>
+                                <p class="mb-1">Excursión a áreas naturales y actividades al aire libre.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <button class="btn btn-primary me-2" id="saveItineraryBtn">
+                            <i class="fas fa-save me-1"></i>Guardar Itinerario
+                        </button>
+                        <button class="btn btn-outline-secondary" id="shareItineraryBtn">
+                            <i class="fas fa-share-alt me-1"></i>Compartir
+                        </button>
+                    </div>
+                `;
+
+                itineraryContent.innerHTML = itineraryHTML;
+
+                // Agregar event listeners a los botones del itinerario
+                document.getElementById('saveItineraryBtn').addEventListener('click', () => {
+                    showNotification('Itinerario guardado en tus viajes', 'success');
+                });
+
+                document.getElementById('shareItineraryBtn').addEventListener('click', () => {
+                    showNotification('Enlace de compartir copiado al portapapeles', 'info');
+                });
+
+                showNotification('¡Itinerario generado exitosamente!', 'success');
+            }, 2000);
+        }
+
+        // Obtener nombre del tipo de viaje
+        function getTripTypeName(type) {
+            switch (type) {
+                case 'adventure': return 'Aventura';
+                case 'relaxation': return 'Relajación';
+                case 'cultural': return 'Cultural';
+                case 'romantic': return 'Romántico';
+                default: return type;
+            }
+        }
+
+        // Obtener nombre del presupuesto
+        function getBudgetName(budget) {
+            switch (budget) {
+                case 'budget': return 'Económico';
+                case 'moderate': return 'Moderado';
+                case 'luxury': return 'Lujoso';
+                default: return budget;
+            }
+        }
+
+        // Obtener nombre de los viajeros
+        function getTravelersName(travelers) {
+            switch (travelers) {
+                case 'solo': return 'Solo';
+                case 'couple': return 'Pareja';
+                case 'family': return 'Familia';
+                case 'group': return 'Grupo';
+                default: return travelers;
+            }
+        }
+
+        // Calcular duración del viaje
+        function calculateTripDuration(startDate, endDate) {
+            const start = new Date(startDate);
+            const end = new Date(endDate);
+            const diffTime = Math.abs(end - start);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            return diffDays;
+        }
+
+        // Formatear fecha
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('es-ES', { day: 'numeric', month: 'long' });
+        }
+
+        // Agregar días a una fecha
+        function addDays(dateString, days) {
+            const date = new Date(dateString);
+            date.setDate(date.getDate() + days);
+            return date.toISOString().split('T')[0];
+        }
+
+        // Cargar usuarios en panel de administración
+        function loadAdminUsers() {
+            const tableBody = document.getElementById('adminUsersTable');
+            tableBody.innerHTML = '';
+
+            AppState.adminUsers.forEach(user => {
+                const planBadge = user.plan === 'premium' ?
+                    '<span class="badge bg-primary">Premium</span>' :
+                    '<span class="badge bg-secondary">Básico</span>';
+
+                const statusBadge = user.status === 'active' ?
+                    '<span class="badge bg-success">Activo</span>' :
+                    '<span class="badge bg-warning">Inactivo</span>';
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${user.name}</td>
+                    <td>${user.email}</td>
+                    <td>${planBadge}</td>
+                    <td>${statusBadge}</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary edit-user-btn" data-id="${user.id}">Editar</button>
+                        <button class="btn btn-sm btn-outline-danger ms-1 delete-user-btn" data-id="${user.id}">Eliminar</button>
+                    </td>
+                `;
+
+                tableBody.appendChild(row);
+            });
+
+            // Agregar event listeners a los botones
+            document.querySelectorAll('.edit-user-btn').forEach(button => {
+                button.addEventListener('click', function () {
+                    const userId = parseInt(this.getAttribute('data-id'));
+                    editUser(userId);
+                });
+            });
+
+            document.querySelectorAll('.delete-user-btn').forEach(button => {
+                button.addEventListener('click', function () {
+                    const userId = parseInt(this.getAttribute('data-id'));
+                    deleteUser(userId);
+                });
+            });
+        }
+
+        // Cargar dashboard de administración
+        function loadAdminDashboard() {
+            // Actualizar estadísticas
+            document.getElementById('adminActiveUsers').textContent = AppState.adminUsers.filter(u => u.status === 'active').length;
+            document.getElementById('adminPlannedTrips').textContent = AppState.userTrips.length;
+            document.getElementById('adminMonthlyRevenue').textContent = `$${AppState.adminUsers.filter(u => u.plan === 'premium').length * 9.99 * 100}`;
+            document.getElementById('adminActiveDestinations').textContent = AppState.destinations.length;
+
+            // Cargar actividad reciente
+            const activityList = document.getElementById('adminActivityList');
+            activityList.innerHTML = '';
+
+            const activities = [
+                {
+                    icon: 'fa-user-plus',
+                    color: 'success',
+                    text: 'Nuevo usuario registrado: maria.lopez@email.com',
+                    time: 'Hace 15 min'
+                },
+                {
+                    icon: 'fa-exclamation-triangle',
+                    color: 'warning',
+                    text: 'Alerta: Alto uso de CPU en servidor principal',
+                    time: 'Hace 1 hora'
+                },
+                {
+                    icon: 'fa-credit-card',
+                    color: 'primary',
+                    text: 'Suscripción Premium activada por usuario #8923',
+                    time: 'Hace 2 horas'
+                }
+            ];
+
+            activities.forEach(activity => {
+                const activityItem = document.createElement('div');
+                activityItem.className = 'list-group-item d-flex justify-content-between align-items-center';
+                activityItem.innerHTML = `
+                    <div>
+                        <i class="fas ${activity.icon} text-${activity.color} me-2"></i>
+                        ${activity.text}
+                    </div>
+                    <small class="text-muted">${activity.time}</small>
+                `;
+
+                activityList.appendChild(activityItem);
+            });
+        }
+
+        // Editar usuario
+        function editUser(userId) {
+            const user = AppState.adminUsers.find(u => u.id === userId);
+            if (!user) return;
+
+            showNotification(`Editando usuario: ${user.name}`, 'info');
+            // En una aplicación real, aquí se mostraría un formulario de edición
+        }
+
+        // Eliminar usuario
+        function deleteUser(userId) {
+            const user = AppState.adminUsers.find(u => u.id === userId);
+            if (!user) return;
+
+            showConfirmationModal(
+                'Eliminar Usuario',
+                `¿Estás seguro de que deseas eliminar al usuario ${user.name}?`,
+                () => {
+                    AppState.adminUsers = AppState.adminUsers.filter(u => u.id !== userId);
+                    loadAdminUsers();
+                    showNotification('Usuario eliminado correctamente', 'success');
+                }
+            );
+        }
+
+        // Mostrar formulario para agregar usuario
+        function showAddUserForm() {
+            showNotification('Funcionalidad de agregar usuario en desarrollo', 'info');
+            // En una aplicación real, aquí se mostraría un formulario para agregar usuario
+        }
+
+        // Mostrar modal de confirmación
+        function showConfirmationModal(title, message, confirmCallback) {
+            document.getElementById('confirmationTitle').textContent = title;
+            document.getElementById('confirmationMessage').textContent = message;
+            document.getElementById('confirmationModal').classList.add('active');
+
+            // Guardar callback para ejecutar cuando se confirme
+            document.getElementById('confirmationConfirm').onclick = confirmCallback;
+        }
+
+        // Cerrar modal de confirmación
+        function closeConfirmationModal() {
+            document.getElementById('confirmationModal').classList.remove('active');
+        }
+
+        // Ejecutar acción confirmada
+        function executeConfirmedAction() {
+            closeConfirmationModal();
+        }
+
+        // Mostrar notificación
+        function showNotification(message, type = 'info') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type} show`;
+
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Manejar responsive
+        window.addEventListener('resize', function () {
+            // Aquí se puede agregar lógica responsive adicional si es necesario
+        });
+    </script>
+</body>
+
+</html>

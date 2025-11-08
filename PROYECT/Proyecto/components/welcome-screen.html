@@ -1,0 +1,140 @@
+<div class="welcome-screen" id="welcomeScreen">
+    <button class="back-to-roles" id="backToRoles">
+        <i class="fas fa-arrow-left"></i>
+    </button>
+
+    <div class="welcome-content" id="welcomeContent">
+        <div class="welcome-logo">
+            <i class="fas fa-globe-americas"></i>
+        </div>
+        <h1 class="welcome-title animate__animated animate__fadeInDown">TravelMate AI</h1>
+        <p class="welcome-subtitle animate__animated animate__fadeInUp">Planificación inteligente de viajes con
+            tecnología de inteligencia artificial</p>
+
+        <div class="role-selection animate__animated animate__fadeInUp animate__delay-1s" id="roleSelection">
+            <div class="role-card" data-role="guest">
+                <i class="fas fa-user"></i>
+                <h3>Explorar como Invitado</h3>
+                <p>Accede a funciones básicas sin necesidad de registro</p>
+            </div>
+            <div class="role-card" data-role="client">
+                <i class="fas fa-user-tie"></i>
+                <h3>Panel de Cliente</h3>
+                <p>Accede a todas las funciones premium y guarda tus preferencias</p>
+            </div>
+            <div class="role-card" data-role="admin">
+                <i class="fas fa-user-cog"></i>
+                <h3>Panel de Administrador</h3>
+                <p>Gestiona usuarios, destinos y configuración del sistema</p>
+            </div>
+        </div>
+
+        <!-- Role Details Screens -->
+        <div class="role-details" id="guestDetails">
+            <div class="role-icon">
+                <i class="fas fa-user"></i>
+            </div>
+            <h2 class="role-details-title">Modo Invitado</h2>
+            <p>Explora las funciones básicas de TravelMate AI sin necesidad de registro.</p>
+
+            <div class="role-features">
+                <div class="role-feature">
+                    <i class="fas fa-search"></i>
+                    <h4>Búsqueda Básica</h4>
+                    <p>Busca destinos y obtén información general</p>
+                </div>
+                <div class="role-feature">
+                    <i class="fas fa-map-marked-alt"></i>
+                    <h4>Explorar Destinos</h4>
+                    <p>Descubre lugares populares y atracciones</p>
+                </div>
+                <div class="role-feature">
+                    <i class="fas fa-info-circle"></i>
+                    <h4>Información General</h4>
+                    <p>Accede a datos básicos sobre destinos</p>
+                </div>
+            </div>
+
+            <div class="role-actions">
+                <button class="btn btn-outline-light btn-lg" id="enterAsGuest">
+                    <i class="fas fa-sign-in-alt me-2"></i>Entrar como Invitado
+                </button>
+            </div>
+        </div>
+
+        <div class="role-details" id="clientDetails">
+            <div class="role-icon">
+                <i class="fas fa-user-tie"></i>
+            </div>
+            <h2 class="role-details-title">Panel de Cliente</h2>
+            <p>Accede a todas las funciones premium de TravelMate AI con una cuenta personalizada.</p>
+
+            <div class="role-features">
+                <div class="role-feature">
+                    <i class="fas fa-plane"></i>
+                    <h4>Planificador de Viajes</h4>
+                    <p>Crea itinerarios personalizados con IA</p>
+                </div>
+                <div class="role-feature">
+                    <i class="fas fa-heart"></i>
+                    <h4>Lista de Favoritos</h4>
+                    <p>Guarda tus destinos preferidos</p>
+                </div>
+                <div class="role-feature">
+                    <i class="fas fa-bell"></i>
+                    <h4>Alertas de Precios</h4>
+                    <p>Recibe notificaciones de ofertas</p>
+                </div>
+                <div class="role-feature">
+                    <i class="fas fa-history"></i>
+                    <h4>Historial de Viajes</h4>
+                    <p>Accede a tu historial completo</p>
+                </div>
+            </div>
+
+            <div class="role-actions">
+                <button class="btn btn-outline-light btn-lg" id="enterAsClient">
+                    <i class="fas fa-sign-in-alt me-2"></i>Acceder al Panel
+                </button>
+            </div>
+        </div>
+
+        <div class="role-details" id="adminDetails">
+            <div class="role-icon">
+                <i class="fas fa-user-cog"></i>
+            </div>
+            <h2 class="role-details-title">Panel de Administración</h2>
+            <p>Gestiona usuarios, destinos y la configuración completa del sistema.</p>
+
+            <div class="role-features">
+                <div class="role-feature">
+                    <i class="fas fa-users"></i>
+                    <h4>Gestión de Usuarios</h4>
+                    <p>Administra usuarios y sus permisos</p>
+                </div>
+                <div class="role-feature">
+                    <i class="fas fa-globe-americas"></i>
+                    <h4>Gestión de Destinos</h4>
+                    <p>Agrega y edita información de destinos</p>
+                </div>
+                <div class="role-feature">
+                    <i class="fas fa-chart-bar"></i>
+                    <h4>Estadísticas Avanzadas</h4>
+                    <p>Visualiza métricas detalladas del sistema</p>
+                </div>
+                <div class="role-feature">
+                    <i class="fas fa-cog"></i>
+                    <h4>Configuración Global</h4>
+                    <p>Ajusta todos los parámetros de la plataforma</p>
+                </div>
+            </div>
+
+            <div class="role-actions">
+                <button class="btn btn-outline-light btn-lg" id="enterAsAdmin">
+                    <i class="fas fa-sign-in-alt me-2"></i>Acceder como Admin
+                </button>
+            </div>
+        </div>
+    </div>
+    <div class="particles" id="particlesContainer"></div>
+</div>
